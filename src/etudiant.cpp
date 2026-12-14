@@ -18,10 +18,10 @@ Etudiant::Etudiant(Identite identite) : identite_{std::move(identite)}
 }
 
 Etudiant::Etudiant(Identite identite, std::initializer_list<ResultatUE> resultats)
-    : Etudiant(std::move(identite)) // délégation : vérification de l'identité
+    : Etudiant(std::move(identite))
 {
     for (const auto& [ue, note] : resultats) {
-        enregistrerResultat(ue, note); // préserve l'invariant « un résultat par UE »
+        enregistrerResultat(ue, note);
     }
 }
 
@@ -30,7 +30,7 @@ std::string Etudiant::nomComplet() const
     return std::format("{} {}", identite_.prenom, identite_.nom);
 }
 
-void Etudiant::enregistrerResultat(const UE& ue, Note note)
+void Etudiant::enregistrerResultat(UE ue, Note note)
 {
     for (ResultatUE& resultat : resultats_) {
         if (resultat.ue.code() == ue.code()) {
@@ -38,7 +38,7 @@ void Etudiant::enregistrerResultat(const UE& ue, Note note)
             return;
         }
     }
-    resultats_.push_back(ResultatUE{.ue = ue, .note = note});
+    resultats_.push_back(ResultatUE{.ue = std::move(ue), .note = note});
 }
 
 double Etudiant::moyenne() const
