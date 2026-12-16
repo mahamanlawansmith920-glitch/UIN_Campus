@@ -29,7 +29,7 @@ uin::UE saisirUE(int index)
             uin::lireTexte("  Matricule (Entrée = attribution automatique) : ");
         if (saisie.empty()) {
             uin::Matricule attribue = generateur.suivant();
-            std::println("    Matricule attribué : {}", attribue.texte());
+            std::println("    Matricule attribué : {}", attribue);
             return attribue;
         }
         if (uin::Matricule::estValide(saisie)) {
@@ -42,13 +42,24 @@ uin::UE saisirUE(int index)
 
 void afficherReleve(const uin::Etudiant& etudiant)
 {
-    std::println("\nRelevé — {} ({})", etudiant.nomComplet(), etudiant.matricule());
-    for (const auto& res : etudiant.resultats()) {
-        std::println("  {} ({}) : {:.2f}", res.ue.code(), res.ue.intitule(), res.note.valeur());
+    std::println("\n{:=<72}", "");
+    std::println("Relevé de notes — {} ({})", etudiant.nomComplet(), etudiant.matricule());
+    std::println("{:=<72}", "");
+    std::println("{:<8} {:<30} {:>5} {:>8} {:>6} {}", "Code", "Intitulé", "Coef", "Crédits", "Note",
+                 "Statut");
+    std::println("{:-<72}", "");
+    for (const auto& [ue, note] : etudiant.resultats()) {
+        std::println("{:<8} {:<30} {:>5} {:>8} {:>6.2f} {}", ue.code(), ue.intitule(),
+                     ue.coefficient(), ue.credits(), note,
+                     note.estValidante() ? "Validée" : "Non validée");
     }
+    std::println("{:-<72}", "");
     if (etudiant.aDesResultats()) {
-        std::println("  Moyenne : {:.2f} | Mention : {}", uin::arrondir(etudiant.moyenne()),
-                     uin::libelle(etudiant.mention()));
+        const auto& meilleur = etudiant.meilleurResultat();
+        std::println("Moyenne : {:.2f} | Crédits : {} / {} | Mention : {}",
+                     uin::arrondir(etudiant.moyenne()), etudiant.creditsObtenus(),
+                     etudiant.creditsInscrits(), etudiant.mention());
+        std::println("Meilleur résultat : {} ({:.2f})", meilleur.ue.code(), meilleur.note);
     }
 }
 
@@ -59,7 +70,7 @@ void afficherClassement(const uin::Promotion& promotion)
     std::println("{:=<64}", "");
     for (const auto& [rang, etudiant] : promotion.classement()) {
         std::println("{:>3}. {:<32} {:>6.2f} {}", rang, etudiant->nomComplet(),
-                     uin::arrondir(etudiant->moyenne()), uin::libelle(etudiant->mention()));
+                     uin::arrondir(etudiant->moyenne()), etudiant->mention());
     }
 }
 

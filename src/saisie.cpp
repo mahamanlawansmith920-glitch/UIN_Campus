@@ -1,7 +1,11 @@
 #include "uincampus/saisie.hpp"
-#include "uincampus/regles.hpp"
+#include "uincampus/regles.hpp" *
+
+#include <charconv>
 #include <iostream>
-#include <sstream>
+#include <print>
+#include <string>
+#include <string_view>
 
 namespace uin {
 
@@ -17,85 +21,108 @@ struct ReelLu {
     double valeur{0.0};
 };
 
-std::string lireLigne(std::string_view invite)
+std::string trim(std::string_view texte)
 {
-    std::cout << invite;
-    std::string ligne;
-    std::getline(std::cin, ligne);
-    return ligne;
+    const auto debut = texte.find_first_not_of(" \t\r\n");
+    if (debut == std::string_view::npos) {
+        return {};
+    }
+    const auto fin = texte.find_last_not_of(" \t\r\n");
+    return std::string{texte.substr(debut, fin - debut + 1)};
 }
 
-[[nodiscard]] EntierLu versEntier(const std::string& texte)
+EntierLu analyserEntier(std::string_view texte)
 {
-    std::istringstream flux{texte};
-    int valeur{};
-    char reste{};
-    const bool valide = (flux >> valeur) && !(flux >> reste);
-    return {valide, valeur};
+    const std::string nettoye = trim(texte);
+    if (nettoye.empty()) {
+        return {};
+    }
+    int valeur{0};
+    const char* debut = nettoye.data();
+    const char* fin = debut + nettoye.size();
+    const auto [ptr, ec] = std::from_chars(debut, fin, valeur);
+    if (ec != std::errc{} || ptr != fin) {
+        return {};
+    }
+    return EntierLu{.valide = true, .valeur = valeur};
 }
 
-[[nodiscard]] ReelLu versReel(std::string texte)
+ReelLu analyserReel(std::string_view texte)
 {
-    for (char& c : texte) {
+    std::string nettoye = trim(texte);
+    if (nettoye.empty()) {
+        return {};
+    }
+    for (char& c : nettoye) {
         if (c == ',') {
             c = '.';
         }
     }
-    std::istringstream flux{texte};
-    double valeur{};
-    char reste{};
-    const bool valide = (flux >> valeur) && !(flux >> reste);
-    return {valide, valeur};
+    double valeur{0.0};
+    const char* debut = nettoye.data();
+    const char* fin = debut + nettoye.size();
+    const auto [ptr, ec] = std::from_chars(debut, fin, valeur);
+    if (ec != std::errc{} || ptr != fin) {
+        return {};
+    }
+    return ReelLu{.valide = true, .valeur = valeur};
 }
 
 } // namespace
 
 std::string lireTexte(std::string_view invite)
 {
-    return lireLigne(invite);
+    std::print("{}", invite);
+    std::string ligne;
+    if (!std::getline(std::cin, ligne)) {
+        return {};
+    }
+    return trim(ligne);
 }
 
 std::string lireTexteNonVide(std::string_view invite)
 {
-    while (std::cin) {
-        std::string ligne = lireLigne(invite);
-        if (ligne.find_first_not_of(" \t") != std::string::npos) {
-            return ligne;
+    while (true) {
+        std::string texte = lireTexte(invite);
+        if (!texte.empty()) {
+            return texte;
         }
-        std::cout << "Ce champ est obligatoire.\n";
+        std::println("    Saisie obligatoire : veuillez entrer un texte non vide.");
     }
-    return {};
 }
 
 int lireEntier(std::string_view invite, int min, int max)
 {
-    while (std::cin) {
-        const auto [valide, valeur] = versEntier(lireLigne(invite));
-        if (!valide) {
-            std::cout << "Saisie invalide : entrez un nombre entier.\n";
-        } else if (valeur < min || valeur > max) {
-            std::cout << "La valeur doit être comprise entre " << min << " et " << max << ".\n";
-        } else {
-            return valeur;
+    while (true) {
+        const std::string ligne = lireTexte(invite);
+        const EntierLu lu = analyserEntier(ligne);
+        if (!lu.valide) {
+            std::println("    Entrée invalide : veuillez saisir un entier.");
+            continue;
         }
+        if (lu.valeur < min || lu.valeur > max) {
+            std::println("    Valeur hors limites : saisir un entier entre {} et {}.", min, max);
+            continue;
+        }
+        return lu.valeur;
     }
-    return min;
 }
-
 double lireNote(std::string_view invite)
 {
-    while (std::cin) {
-        const auto [valide, note] = versReel(lireLigne(invite));
-        if (!valide) {
-            std::cout << "Saisie invalide : entrez un nombre (ex. 12.5 ou 12,5).\n";
-        } else if (!estNoteValide(note)) {
-            std::cout << "La note doit être comprise entre " << noteMin << " et " << noteMax
-                      << ".\n";
-        } else {
-            return note;
+    while (true) {
+        const std::string ligne = lireTexte(invite);
+        const ReelLu lu = analyserReel(ligne);
+        if (!lu.valide) {
+            std::println("    Entrée invalide : veuillez saisir un nombre.");
+            continue;
         }
+        if (lu.valeur < noteMin || lu.valeur > noteMax) {
+            std::println("    Note invalide : saisir une valeur entre {:.1f} et {:.1f}.", noteMin,
+                         noteMax);
+            continue;
+        }
+        return lu.valeur;
     }
-    return noteMin;
 }
 
 } // namespace uin
