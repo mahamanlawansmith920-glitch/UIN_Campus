@@ -35,7 +35,7 @@ Statistiques calculerStatistiques(std::span<const double> notes)
     const double moy = moyenne(notes);
     const double sommeCarres =
         std::accumulate(notes.begin(), notes.end(), 0.0,
-                        [moy](double total, double n) { return total + (n - moy) * (n - moy); });
+                        [moy](double total, double n) { return total + ((n - moy) * (n - moy)); });
     return Statistiques{
         .minimum = mini,
         .maximum = maxi,

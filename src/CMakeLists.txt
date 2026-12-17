@@ -5,9 +5,12 @@ add_library(uincampus_core
     calculs.cpp
     note.cpp
     ue.cpp
-    etudiant.cpp 
+    personne.cpp
+    etudiant.cpp
+    enseignant.cpp
+    administratif.cpp
     promotion.cpp
-    matricule.cpp 
+    matricule.cpp
 )
 
 add_library(uin::core ALIAS uincampus_core)

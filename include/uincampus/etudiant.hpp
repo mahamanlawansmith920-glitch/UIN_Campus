@@ -2,6 +2,7 @@
 
 #include "uincampus/matricule.hpp"
 #include "uincampus/note.hpp"
+#include "uincampus/personne.hpp"
 #include "uincampus/regles.hpp"
 #include "uincampus/ue.hpp"
 #include <initializer_list>
@@ -21,16 +22,16 @@ struct ResultatUE {
     Note note;
 };
 
-class Etudiant {
+class Etudiant : public Personne {
   public:
+    /// @throws std::invalid_argument si le nom ou le prénom est vide
     explicit Etudiant(Identite identite);
 
     Etudiant(Identite identite, std::initializer_list<ResultatUE> resultats);
 
-    [[nodiscard]] const Matricule& matricule() const { return identite_.matricule; }
-    [[nodiscard]] const std::string& nom() const { return identite_.nom; }
-    [[nodiscard]] const std::string& prenom() const { return identite_.prenom; }
-    [[nodiscard]] std::string nomComplet() const;
+    [[nodiscard]] const Matricule& matricule() const { return matricule_; }
+
+    // nom(), prenom() et nomComplet() sont désormais hérités de Personne
 
     void enregistrerResultat(UE ue, Note note);
     [[nodiscard]] const std::vector<ResultatUE>& resultats() const { return resultats_; }
@@ -43,7 +44,7 @@ class Etudiant {
     [[nodiscard]] Mention mention() const;
 
   private:
-    Identite identite_;
+    Matricule matricule_;
     std::vector<ResultatUE> resultats_;
 };
 
