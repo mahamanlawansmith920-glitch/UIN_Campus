@@ -4,15 +4,37 @@
 #include <format>
 #include <ostream>
 #include <stdexcept>
+#include <string>
 
 namespace uin {
+namespace {
+
+[[nodiscard]] bool estNoteValide(double valeur)
+{
+    return valeur >= noteMin && valeur <= noteMax;
+}
+
+[[nodiscard]] std::string messageNoteInvalide(double valeur)
+{
+    return std::format("Note invalide : {} (attendu entre {:.1f} et {:.1f})", valeur, noteMin,
+                       noteMax);
+}
+
+} // namespace
 
 Note::Note(double valeur) : valeur_{valeur}
 {
-    if (valeur_ < noteMin || valeur_ > noteMax) {
-        throw std::out_of_range(std::format("Note invalide : {} (attendu entre {:.1f} et {:.1f})",
-                                            valeur_, noteMin, noteMax));
+    if (!estNoteValide(valeur_)) {
+        throw std::out_of_range(messageNoteInvalide(valeur_));
     }
+}
+
+std::expected<Note, std::string> Note::essayer(double valeur)
+{
+    if (!estNoteValide(valeur)) {
+        return std::unexpected(messageNoteInvalide(valeur));
+    }
+    return Note{valeur};
 }
 
 std::ostream& operator<<(std::ostream& flux, const Note& note)
