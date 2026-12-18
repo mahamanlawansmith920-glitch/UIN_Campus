@@ -12,6 +12,7 @@ add_library(uincampus_core
     promotion.cpp
     matricule.cpp
     evaluation.cpp 
+    semestre.cpp 
 )
 
 add_library(uin::core ALIAS uincampus_core)

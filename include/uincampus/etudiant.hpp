@@ -6,6 +6,7 @@
 #include "uincampus/regles.hpp"
 #include "uincampus/ue.hpp"
 #include <initializer_list>
+#include <memory>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -19,7 +20,7 @@ struct Identite {
 };
 
 struct ResultatUE {
-    UE ue;
+    std::shared_ptr<const UE> ue;
     Note note;
 };
 
@@ -32,7 +33,7 @@ class Etudiant : public Personne {
     [[nodiscard]] const Matricule& matricule() const { return matricule_; }
     [[nodiscard]] std::string_view statut() const override { return "Étudiant"; }
 
-    void enregistrerResultat(UE ue, Note note);
+    void enregistrerResultat(std::shared_ptr<const UE> ue, Note note);
     [[nodiscard]] const std::vector<ResultatUE>& resultats() const { return resultats_; }
     [[nodiscard]] bool aDesResultats() const { return !resultats_.empty(); }
     [[nodiscard]] const ResultatUE& meilleurResultat() const;
