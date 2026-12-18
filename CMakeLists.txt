@@ -23,6 +23,12 @@ if(UIN_ACTIVER_SANITIZERS AND NOT MSVC)
     target_link_options(uincampus_options INTERFACE
         -fsanitize=address,undefined)
 endif()
+include(FetchContent)
+FetchContent_Declare(json
+    URL https://github.com/nlohmann/json/releases/download/v3.11.3/json.tar.xz
+    SYSTEM
+)
+FetchContent_MakeAvailable(json)
 
 #
 # Sous-projets

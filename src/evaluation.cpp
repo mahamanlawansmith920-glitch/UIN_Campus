@@ -21,6 +21,19 @@ std::string ModeEvaluation::libelleEpreuve(std::size_t indice) const
     return libelle(indice);
 }
 
+std::unique_ptr<ModeEvaluation> creerModeEvaluation(const ParametresEvaluation& p)
+{
+    switch (p.type) {
+    case TypeEvaluation::ExamenSeul:
+        return std::make_unique<ExamenSeul>();
+    case TypeEvaluation::ControleContinuEtExamen:
+        return std::make_unique<ControleContinuEtExamen>(p.poidsControleContinu);
+    case TypeEvaluation::MoyenneDesDevoirs:
+        return std::make_unique<MoyenneDesDevoirs>(p.nombreDevoirs);
+    }
+    throw std::invalid_argument("Type d'évaluation inconnu");
+}
+
 std::unique_ptr<ModeEvaluation> ExamenSeul::cloner() const
 {
     return std::make_unique<ExamenSeul>(*this);

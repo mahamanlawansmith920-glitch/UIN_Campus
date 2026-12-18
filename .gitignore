@@ -13,3 +13,6 @@ compile_commands.json
 # Cahes des outlis
 .cache/
 .idea/
+
+*.json
+*.csv

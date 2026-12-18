@@ -10,6 +10,14 @@
 
 namespace uin {
 
+enum class TypeEvaluation { ExamenSeul, ControleContinuEtExamen, MoyenneDesDevoirs };
+
+struct ParametresEvaluation {
+    TypeEvaluation type{TypeEvaluation::ExamenSeul};
+    double poidsControleContinu{0.4}; // utilisé par ControleContinuEtExamen
+    int nombreDevoirs{2};             // utilisé par MoyenneDesDevoirs
+};
+
 class ModeEvaluation {
   public:
     virtual ~ModeEvaluation() = default;
@@ -20,6 +28,7 @@ class ModeEvaluation {
 
     [[nodiscard]] virtual std::size_t nombreEpreuves() const = 0;
     [[nodiscard]] virtual std::string description() const = 0;
+    [[nodiscard]] virtual ParametresEvaluation parametres() const = 0;
     [[nodiscard]] virtual std::unique_ptr<ModeEvaluation> cloner() const = 0;
 
   protected:
@@ -35,10 +44,16 @@ class ModeEvaluation {
     [[nodiscard]] virtual std::string libelle(std::size_t indice) const = 0;
 };
 
+[[nodiscard]] std::unique_ptr<ModeEvaluation> creerModeEvaluation(const ParametresEvaluation& p);
+
 class ExamenSeul final : public ModeEvaluation {
   public:
     [[nodiscard]] std::size_t nombreEpreuves() const override { return 1; }
     [[nodiscard]] std::string description() const override { return "Examen final"; }
+    [[nodiscard]] ParametresEvaluation parametres() const override
+    {
+        return {.type = TypeEvaluation::ExamenSeul};
+    }
     [[nodiscard]] std::unique_ptr<ModeEvaluation> cloner() const override;
 
   private:
@@ -48,12 +63,16 @@ class ExamenSeul final : public ModeEvaluation {
 
 class ControleContinuEtExamen final : public ModeEvaluation {
   public:
-    /// @throws std::invalid_argument si le poids n'est pas dans ]0; 1[
     explicit ControleContinuEtExamen(double poidsControleContinu = 0.4);
 
     [[nodiscard]] double poidsControleContinu() const { return poidsControleContinu_; }
     [[nodiscard]] std::size_t nombreEpreuves() const override { return 2; }
     [[nodiscard]] std::string description() const override;
+    [[nodiscard]] ParametresEvaluation parametres() const override
+    {
+        return {.type = TypeEvaluation::ControleContinuEtExamen,
+                .poidsControleContinu = poidsControleContinu_};
+    }
     [[nodiscard]] std::unique_ptr<ModeEvaluation> cloner() const override;
 
   private:
@@ -70,6 +89,11 @@ class MoyenneDesDevoirs final : public ModeEvaluation {
 
     [[nodiscard]] std::size_t nombreEpreuves() const override { return nombreDevoirs_; }
     [[nodiscard]] std::string description() const override;
+    [[nodiscard]] ParametresEvaluation parametres() const override
+    {
+        return {.type = TypeEvaluation::MoyenneDesDevoirs,
+                .nombreDevoirs = static_cast<int>(nombreDevoirs_)};
+    }
     [[nodiscard]] std::unique_ptr<ModeEvaluation> cloner() const override;
 
   private:
