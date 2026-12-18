@@ -1,7 +1,6 @@
 #include "uincampus/enseignant.hpp"
 
 #include <algorithm>
-#include <format>
 #include <utility>
 
 namespace uin {

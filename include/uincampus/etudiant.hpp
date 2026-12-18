@@ -7,6 +7,7 @@
 #include "uincampus/ue.hpp"
 #include <initializer_list>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace uin {
@@ -24,14 +25,12 @@ struct ResultatUE {
 
 class Etudiant : public Personne {
   public:
-    /// @throws std::invalid_argument si le nom ou le prénom est vide
     explicit Etudiant(Identite identite);
 
     Etudiant(Identite identite, std::initializer_list<ResultatUE> resultats);
 
     [[nodiscard]] const Matricule& matricule() const { return matricule_; }
-
-    // nom(), prenom() et nomComplet() sont désormais hérités de Personne
+    [[nodiscard]] std::string_view statut() const override { return "Étudiant"; }
 
     void enregistrerResultat(UE ue, Note note);
     [[nodiscard]] const std::vector<ResultatUE>& resultats() const { return resultats_; }

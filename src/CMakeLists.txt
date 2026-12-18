@@ -11,6 +11,7 @@ add_library(uincampus_core
     administratif.cpp
     promotion.cpp
     matricule.cpp
+    evaluation.cpp 
 )
 
 add_library(uin::core ALIAS uincampus_core)
