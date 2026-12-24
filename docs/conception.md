@@ -1,4 +1,6 @@
-# Dossier de conception - Résidences universitaires
+# Dossier de conception — Résidences universitaires
+
+Jalon 1 — Sujet 6, UIN, POO en C++ moderne, 2026-2027
 
 ## 1. Périmètre
 
@@ -33,31 +35,27 @@ Chaque constructeur garantit les invariants : aucun objet invalide ne peut exist
 | Demande              | État d’une demande d’un étudiant                                             | Une demande attribuée a toujours une chambre                                                       |
 | RegistreDemandes     | Enregistrer et retrouver les demandes                                        | Une seule demande par matricule                                                                    |
 | PolitiqueAttribution | Classe abstraite : score et classement                                       | Classement déterministe : score, puis date, puis matricule                                         |
-| Attributeur          | Attribuer les chambres selon une politique                                   | Une attribution est faite en entier ou pas du tout                                                 |
+| Attributeur          | Attribuer les chambres selon une politique                                   | Une attribution est faite en entier ou pas du tout ; sans chambre libre, rien ne change            |
 | Sejour, EtatDesLieux | Entrée et sortie d’un étudiant, état de la chambre                           | Date de sortie ≥ date d’entrée ; clôture unique                                                    |
 | Loyer, Suivi         | Dus, paiements, impayés, entrées et sorties                                  | Payé ≤ dû ; un loyer par étudiant et par mois ; un étudiant ne loge que dans une chambre à la fois |
-| PersistanceCsv       | Sauvegarder, charger, exporter                                               | Un fichier invalide est refusé en entier                                                           |
+| PersistanceCsv       | Sauvegarder, charger, exporter                                               | Un fichier invalide est refusé en entier, avec le fichier, la ligne et la cause                    |
 
 ## 4. Relations et choix de conception
 
 Aucun new, aucun delete, aucun pointeur brut qui possède : la règle du zéro s’applique.
 
-- **Composition.** Parc contient des Residence, qui contiennent des Batiment, qui contiennent des Chambre, dans des std::vector : le contenant possède ses contenus.
-
-- **Liens par identifiant.** Chambre, Demande, Sejour et Loyer désignent un étudiant par son matricule et une chambre par son code : les étudiants appartiennent au socle, et un identifiant ne devient jamais pendant.
-
-- **Services.** Attributeur et Suivi reçoivent le Parc et le RegistreDemandes par référence ; ils ne possèdent pas les données.
-
-- **Stratégie.** PolitiqueAttribution est une classe abstraite à destructeur virtuel ; PolitiqueDistance, PolitiqueSociale et PolitiqueMixte en dérivent. Attributeur accepte une nouvelle politique sans changer son code.
-
-- **NVI.** score() et classer() sont publiques et non virtuelles ; seule calculerScore() est virtuelle et privée. Le départage des égalités est écrit une seule fois.
-
-- **Erreurs.** Une valeur invalide lève std::invalid_argument ; une règle métier violée lève ErreurResidence. Une attribution impossible n’est pas une erreur : la demande reste en attente.
-
+- **Composition.** Parc contient des Residence, qui contiennent des Batiment, qui contiennent des Chambre, dans des std::vector : le contenant possède ses contenus. Attributeur et Suivi reçoivent le Parc et le RegistreDemandes par référence et ne possèdent pas les données.
+- **Liens par identifiant.** Chambre, Demande, Sejour et Loyer désignent un étudiant par son uin::Matricule, le type du socle : le format est déjà validé et on ne peut pas confondre un matricule avec une chaîne quelconque. Une chambre est désignée par son code. Un identifiant ne devient jamais pendant.
+- **Stratégie et NVI.** PolitiqueAttribution est une classe abstraite à destructeur virtuel ; PolitiqueDistance, PolitiqueSociale et PolitiqueMixte en dérivent. score() et classer() sont publiques et non virtuelles ; seule calculerScore() est virtuelle et privée, donc le départage des égalités est écrit une seule fois. Attributeur accepte une nouvelle politique sans changer son code.
+- **Erreurs.** Une valeur invalide lève std::invalid_argument. Une règle métier violée lève ErreurResidence, qui dérive de uin::ErreurUIN comme le demande ET-18 : un seul catch de uin::ErreurUIN suffit à l’application. Une absence se code par un pointeur nul.
+- **Attribution impossible.** Plus de chambre libre est une situation attendue, pas une anomalie : Attributeur::attribuerDemande renvoie un std::expected avec un message clair, et rien ne change (la demande reste en attente, le parc est intact). La campagne complète, Attributeur::attribuer, range ces demandes dans le champ nonServies du rapport.
+- **Fichiers CSV.** persistence.hpp du socle sauvegarde les données du socle en JSON : il ne sait pas lire les fichiers du module. PersistanceCsv contient donc une seule lecture de CSV, utilisée par tous les fichiers du module, sans copie de code du socle. Les échecs lèvent FormatInvalide ou ErreurFichier, déjà définies dans le socle.
 - **Dates.** std::chrono::year_month_day et std::chrono::year_month, sans classe maison.
 
-| Rôle                     | Responsabilité                                                              | Membre                         |
-|--------------------------|-----------------------------------------------------------------------------|--------------------------------|
-| Responsable de conception | Diagramme de classes, cohérence de l'architecture, respect de la règle d'or | Abdou Dango Oumarou            |
-| Responsable qualité      | Tests, compilation sans avertissement                                       | Garba Nassamou Abdoul Malik    |
-| Responsable de livraison | Planning, branches Git, documentation                                       | Mahaman Lawan Mahaman Sani     |
+## 5. Répartition des rôles
+
+| Rôle                      | Responsabilité                                                              | Membre                      |
+|---------------------------|-----------------------------------------------------------------------------|-----------------------------|
+| Responsable de conception | Diagramme de classes, cohérence de l’architecture, respect de la règle d’or | Abdou Dango Oumarou         |
+| Responsable qualité       | Tests, compilation sans avertissement                                       | Garba Nassamou Abdoul Malik |
+| Responsable de livraison  | Planning, branches Git, documentation                                       | Mahaman Lawan Mahaman Sani  |
