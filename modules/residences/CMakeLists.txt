@@ -1,5 +1,14 @@
 add_library(uincampus_residences
-    src/residences.cpp
+    src/attributeur.cpp
+    src/batiment.cpp
+    src/chambre.cpp
+    src/criteres.cpp
+    src/demande.cpp
+    src/montant.cpp
+    src/parc.cpp
+    src/politique.cpp
+    src/registre_demandes.cpp
+    src/residence.cpp
 )
 add_library(uin::residences ALIAS uincampus_residences)
 
