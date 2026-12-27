@@ -1,8 +1,8 @@
 #include "uincampus/residences/PersistanceCsv.hpp"
 
 #include "uincampus/matricule.hpp"
-#include "uincampus/residences/ErreurResidence.hpp"
-#include "uincampus/residences/csv.hpp"
+#include "uincampus/residences/ErreursResidence.hpp"
+#include "uincampus/residences/Csv.hpp"
 
 #include <algorithm>
 #include <cctype>
