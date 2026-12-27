@@ -9,7 +9,7 @@
 namespace uin::residences {
 
     /// Loyer mensuel d'un étudiant, en francs CFA entiers.
-    /// Invariant : 0 <= montant payé <= montant dû.
+    /// Invariant : matricule et mois valides ; 0 <= montant payé <= montant dû.
 class Loyer {
 public:
     Loyer(std::string matricule, std::string mois, std::int64_t montantDuFcfa);
