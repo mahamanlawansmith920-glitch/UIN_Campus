@@ -10,7 +10,7 @@
 #include "uincampus/matricule.hpp"
 #include "uincampus/residences/attributeur.hpp"
 #include "uincampus/residences/chambre.hpp"
-#include "uincampus/residences/erreurs.hpp"
+#include "uincampus/residences/ErreursResidence.hpp"
 #include "uincampus/residences/loyer.hpp"
 #include "uincampus/residences/montant.hpp"
 #include "uincampus/residences/parc.hpp"
