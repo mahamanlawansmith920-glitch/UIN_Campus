@@ -1,5 +1,7 @@
 #include <chrono>
 #include <exception>
+#include <filesystem>
+#include <fstream>
 #include <format>
 #include <functional>
 #include <iostream>
@@ -14,6 +16,7 @@
 #include "uincampus/residences/loyer.hpp"
 #include "uincampus/residences/montant.hpp"
 #include "uincampus/residences/parc.hpp"
+#include "uincampus/residences/PersistanceCsv.hpp"
 #include "uincampus/residences/politique.hpp"
 #include "uincampus/residences/registre_demandes.hpp"
 #include "uincampus/residences/residence.hpp"
@@ -28,7 +31,10 @@ using uin::residences::Chambre;
 using uin::residences::Criteres;
 using uin::residences::Demande;
 using uin::residences::EtatDemande;
+using uin::residences::EnregistrementChambre;
+using uin::residences::EnregistrementLoyer;
 using uin::residences::Parc;
+using uin::residences::PersistanceCsv;
 using uin::residences::PolitiqueDistance;
 using uin::residences::RegistreDemandes;
 using uin::residences::Residence;
@@ -83,6 +89,22 @@ Demande demandeDe(const std::string& matricule, int distanceKm, unsigned jour)
     return Demande{Matricule{matricule}, Criteres{distanceKm, 1, 12.0},
                    std::chrono::year{2026} / std::chrono::October / std::chrono::day{jour}};
 }
+
+/// Fichier temporaire supprimé à la fin du cas, même en cas d'échec.
+struct FichierTemporaire {
+    std::filesystem::path chemin;
+    explicit FichierTemporaire(const std::string& nom)
+        : chemin{std::filesystem::temp_directory_path() / nom}
+    {
+    }
+    ~FichierTemporaire()
+    {
+        std::error_code ignore;
+        std::filesystem::remove(chemin, ignore);
+    }
+    FichierTemporaire(const FichierTemporaire&) = delete;
+    FichierTemporaire& operator=(const FichierTemporaire&) = delete;
+};
 
 int executer(const std::vector<Cas>& cas)
 {
@@ -219,6 +241,62 @@ int main()
              exiger(resultat.has_value(), "la chambre libérée devait être réattribuée");
              exiger(seconde->chambre().has_value() && *seconde->chambre() == "S1",
                     "la seconde demande devait recevoir S1");
+         }},
+        {"Fichier : aller-retour des loyers (écrire puis relire)",
+         [] {
+             const FichierTemporaire fichier{"uin_verif_loyers.csv"};
+             const std::vector<EnregistrementLoyer> avant = {
+                 {"UIN-2026-001", "2026-12", 10000, 4000},
+                 {"UIN-2026-002", "2026-12", 10000, 10000},
+             };
+             PersistanceCsv::sauvegarderLoyers(fichier.chemin, avant);
+             const auto apres = PersistanceCsv::chargerLoyers(fichier.chemin);
+             exiger(apres.size() == avant.size(), "nombre de loyers différent après relecture");
+             for (std::size_t i = 0; i < avant.size(); ++i) {
+                 exiger(apres[i].matricule == avant[i].matricule && apres[i].mois == avant[i].mois &&
+                            apres[i].montantDu == avant[i].montantDu &&
+                            apres[i].montantPaye == avant[i].montantPaye,
+                        "un loyer a changé après relecture");
+             }
+         }},
+        {"Fichier : aller-retour des chambres (écrire puis relire)",
+         [] {
+             const FichierTemporaire fichier{"uin_verif_chambres.csv"};
+             const std::vector<EnregistrementChambre> avant = {
+                 {"Residence Nord", "A", "A101", "simple", "libre", {}},
+                 {"Residence Nord", "A", "A102", "double", "occupee", {"UIN-2026-001"}},
+             };
+             PersistanceCsv::sauvegarderChambres(fichier.chemin, avant);
+             const auto apres = PersistanceCsv::chargerChambres(fichier.chemin);
+             exiger(apres.size() == avant.size(), "nombre de chambres différent après relecture");
+             exiger(apres[1].code == "A102" && apres[1].occupants == avant[1].occupants,
+                    "les occupants ont changé après relecture");
+         }},
+        {"Fichier : un fichier corrompu est refusé avec une erreur",
+         [] {
+             const FichierTemporaire fichier{"uin_verif_corrompu.csv"};
+             {
+                 std::ofstream sortie{fichier.chemin};
+                 sortie << "ceci n'est pas un en-tête valide\n1;2;3\n";
+             }
+             bool refuse = false;
+             try {
+                 [[maybe_unused]] const auto loyers = PersistanceCsv::chargerLoyers(fichier.chemin);
+             } catch (const std::exception&) {
+                 refuse = true;
+             }
+             exiger(refuse, "fichier corrompu accepté");
+         }},
+        {"Fichier : un fichier absent est refusé avec une erreur",
+         [] {
+             bool refuse = false;
+             try {
+                 [[maybe_unused]] const auto loyers = PersistanceCsv::chargerLoyers(
+                     std::filesystem::temp_directory_path() / "uin_verif_inexistant.csv");
+             } catch (const std::exception&) {
+                 refuse = true;
+             }
+             exiger(refuse, "fichier absent accepté");
          }},
     };
     return executer(cas) == 0 ? 0 : 1;
