@@ -120,7 +120,6 @@ Annexe B — Déclaration d'usage d'outils d'assistance
 | Abdou Dango Oumarou | Git / GitHub, éditeur C++, compilateur C++23, documentation docs/conception.md | Conception du domaine, hiérarchie des politiques et `Attributeur` | `attributeur`, `parc`, `politique`, `montant` |
 | Mahaman Lawan Maman Sani | VS Code, Git / GitHub, CMake / Ninja, /usr/bin/c++ (preset debug), docs C++23| Intégration CMake, persistance CSV et livraison | `PersistanceCsv`, `CMakeLists.txt`, `JOURNAL.md`,`README.md',rédaction d'une version de travail du README et de ce rapport dans docs/rapport.md` |
 
-Chaque membre reste responsable du code livré et doit pouvoir expliquer et modifier n'importe quelle partie du module lors de la soutenance.
 
 Annexe C — Sources citées
 
