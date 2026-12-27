@@ -4,7 +4,7 @@ Université Islamique du Niger — Programmation orientée objet en C++ moderne 
 
 **Équipe :** Abdou Dango Oumarou (conception), Garba Nassamou Abdoul Malik (qualité), Mahaman Lawan Maman Sani (livraison)
 
-> Version de travail préparée avec l'aide d'un assistant conversationnel (voir l'annexe B). Chaque membre doit relire, corriger et compléter les passages marqués avant la remise. Les chiffres et les noms de fichiers ci-dessous ont été relevés dans le dépôt de l'équipe.
+Version de travail préparée avec l'aide d'un assistant conversationnel (voir l'annexe B). Chaque membre doit relire, corriger et compléter les passages marqués avant la remise. Les chiffres et les noms de fichiers ci-dessous ont été relevés dans le dépôt de l'équipe.
 
 1. Introduction
 
@@ -119,8 +119,8 @@ Annexe B — Déclaration d'usage d'outils d'assistance
 | Membre | Outil | Usage | Parties concernées |
 |---|---|---|---|
 | Garba Nassamou Abdoul Malik | Assistant conversationnel ; `/usr/bin/c++` (preset `debug`) ; CMake / CTest (`build/debug`) ; binaires `uin_residences_verification` et `uin-residences` | Aide à la structure du programme de vérification, écriture des cas de test, relecture statique du code de l'équipe, résolution de problèmes Git/compilation, exécution des tests (`ctest --test-dir build/debug/modules/residences --output-on-failure`) et des exécutables debug (`./build/debug/modules/residences/uin_residences_verification`, `./build/debug/modules/residences/uin-residences`),  | `tests/verification.cpp`, `Loyer`, `Sejour`, `uin-residences`, `README.md`, `docs/rapport.md` |
-| Abdou Dango Oumarou | Assistant conversationnel  | Conception du domaine, hiérarchie des politiques et `Attributeur` | `attributeur`, `parc`, `politique`, `montant` |
-| Mahaman Lawan Maman Sani | Assistant conversationnel | Intégration CMake, persistance CSV et livraison | `PersistanceCsv`, `CMakeLists.txt`, `JOURNAL.md`,`README.md',rédaction d'une version de travail du README et de ce rapport dans docs/rapport.md` |
+| Abdou Dango Oumarou | Git / GitHub, éditeur C++, compilateur C++23, documentation docs/conception.md | Conception du domaine, hiérarchie des politiques et `Attributeur` | `attributeur`, `parc`, `politique`, `montant` |
+| Mahaman Lawan Maman Sani | VS Code, Git / GitHub, CMake / Ninja, /usr/bin/c++ (preset debug), docs C++23| Intégration CMake, persistance CSV et livraison | `PersistanceCsv`, `CMakeLists.txt`, `JOURNAL.md`,`README.md',rédaction d'une version de travail du README et de ce rapport dans docs/rapport.md` |
 
 Chaque membre reste responsable du code livré et doit pouvoir expliquer et modifier n'importe quelle partie du module lors de la soutenance.
 
