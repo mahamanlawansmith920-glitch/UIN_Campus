@@ -1,6 +1,6 @@
 #include "uincampus/residences/attributeur.hpp"
 
-#include "uincampus/residences/erreurs.hpp"
+#include "uincampus/residences/ErreursResidence.hpp"
 
 #include <format>
 #include <utility>

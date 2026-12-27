@@ -1,6 +1,6 @@
 #include "uincampus/residences/demande.hpp"
 
-#include "uincampus/residences/erreurs.hpp"
+#include "uincampus/residences/ErreursResidence.hpp"
 
 #include <format>
 #include <stdexcept>

@@ -1,6 +1,6 @@
 #include "uincampus/residences/residence.hpp"
 
-#include "uincampus/residences/erreurs.hpp"
+#include "uincampus/residences/ErreursResidence.hpp"
 
 #include <algorithm>
 #include <format>
