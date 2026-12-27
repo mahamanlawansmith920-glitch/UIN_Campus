@@ -1,4 +1,4 @@
-#include "uincampus/erreurs.hpp"
+#include "uincampus/residences/ErreursResidence.hpp"
 #include "uincampus/residences/PersistanceCsv.hpp"
 #include "uincampus/residences/Rapports.hpp"
 
