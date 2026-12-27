@@ -4,11 +4,13 @@ add_library(uincampus_residences
     src/chambre.cpp
     src/criteres.cpp
     src/demande.cpp
+    src/loyer.cpp
     src/montant.cpp
     src/parc.cpp
     src/politique.cpp
     src/registre_demandes.cpp
     src/residence.cpp
+    src/sejour.cpp
 )
 add_library(uin::residences ALIAS uincampus_residences)
 
@@ -18,3 +20,17 @@ target_include_directories(uincampus_residences
 target_link_libraries(uincampus_residences
     PUBLIC uin::core
     PRIVATE uincampus_options)
+
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/verification.cpp")
+    add_executable(uin_residences_verification
+        tests/verification.cpp
+    )
+    target_link_libraries(uin_residences_verification PRIVATE
+        uincampus_residences
+        uincampus_options
+    )
+    if(COMMAND enable_testing)
+        enable_testing()
+    endif()
+    add_test(NAME residences_verification COMMAND uin_residences_verification)
+endif()

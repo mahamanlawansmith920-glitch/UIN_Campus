@@ -1,0 +1,225 @@
+#include <chrono>
+#include <exception>
+#include <format>
+#include <functional>
+#include <iostream>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+#include "uincampus/matricule.hpp"
+#include "uincampus/residences/attributeur.hpp"
+#include "uincampus/residences/chambre.hpp"
+#include "uincampus/residences/erreurs.hpp"
+#include "uincampus/residences/loyer.hpp"
+#include "uincampus/residences/montant.hpp"
+#include "uincampus/residences/parc.hpp"
+#include "uincampus/residences/politique.hpp"
+#include "uincampus/residences/registre_demandes.hpp"
+#include "uincampus/residences/residence.hpp"
+#include "uincampus/residences/sejour.hpp"
+
+namespace {
+
+using uin::Matricule;
+using uin::residences::Attributeur;
+using uin::residences::Batiment;
+using uin::residences::Chambre;
+using uin::residences::Criteres;
+using uin::residences::Demande;
+using uin::residences::EtatDemande;
+using uin::residences::Parc;
+using uin::residences::PolitiqueDistance;
+using uin::residences::RegistreDemandes;
+using uin::residences::Residence;
+using uin::residences::ErreurResidence;
+using uin::residences::EtatLieux;
+using uin::residences::Loyer;
+using uin::residences::Montant;
+using uin::residences::Sejour;
+using uin::residences::TypeChambre;
+
+/// Un cas de vérification : un nom et une action qui lève une exception si elle échoue.
+struct Cas {
+    std::string nom;
+    std::function<void()> corps;
+};
+
+void exiger(bool condition, const std::string& message)
+{
+    if (!condition) {
+        throw std::runtime_error(message);
+    }
+}
+
+/// Vérifie que l'action lève bien une ErreurResidence.
+void exigerErreurResidence(const std::function<void()>& action, const std::string& message)
+{
+    try {
+        action();
+    } catch (const ErreurResidence&) {
+        return;
+    }
+    throw std::runtime_error(message);
+}
+
+/// Parc d'une résidence, d'un bâtiment, avec les chambres données.
+Parc parcAvec(std::vector<Chambre> chambres)
+{
+    Batiment batiment{"A"};
+    for (auto& chambre : chambres) {
+        batiment.ajouterChambre(std::move(chambre));
+    }
+    Residence residence{"Residence Nord"};
+    residence.ajouterBatiment(std::move(batiment));
+    Parc parc;
+    parc.ajouterResidence(std::move(residence));
+    return parc;
+}
+
+/// Demande de logement déposée en octobre 2026, au jour donné.
+Demande demandeDe(const std::string& matricule, int distanceKm, unsigned jour)
+{
+    return Demande{Matricule{matricule}, Criteres{distanceKm, 1, 12.0},
+                   std::chrono::year{2026} / std::chrono::October / std::chrono::day{jour}};
+}
+
+int executer(const std::vector<Cas>& cas)
+{
+    int echecs = 0;
+    for (const auto& c : cas) {
+        try {
+            c.corps();
+            std::cout << std::format("[OK]    {}\n", c.nom);
+        } catch (const std::exception& e) {
+            ++echecs;
+            std::cout << std::format("[ECHEC] {} : {}\n", c.nom, e.what());
+        }
+    }
+    std::cout << std::format("\n{} cas, {} échec(s)\n", cas.size(), echecs);
+    return echecs;
+}
+
+} // namespace
+
+int main()
+{
+    const std::vector<Cas> cas = {
+        {"Montant : un montant négatif est refusé",
+         [] {
+             bool refuse = false;
+             try {
+                 [[maybe_unused]] const Montant m{-1};
+             } catch (const std::invalid_argument&) {
+                 refuse = true;
+             }
+             exiger(refuse, "montant négatif accepté");
+         }},
+        {"Loyer : un paiement partiel laisse un reste",
+         [] {
+             Loyer l{"UIN-2026-001", "2026-12", 10000};
+             l.enregistrerPaiement(4000);
+             exiger(l.resteAPayerFcfa() == 6000, "reste attendu : 6000");
+             exiger(l.aImpaye(), "le loyer devrait être impayé");
+         }},
+        {"Loyer : le solde exact règle le loyer",
+         [] {
+             Loyer l{"UIN-2026-001", "2026-12", 10000};
+             l.enregistrerPaiement(10000);
+             exiger(l.estRegle(), "le loyer devrait être réglé");
+         }},
+        {"Loyer : un paiement excessif est refusé sans rien modifier",
+         [] {
+             Loyer l{"UIN-2026-001", "2026-12", 10000};
+             l.enregistrerPaiement(4000);
+             exigerErreurResidence([&] { l.enregistrerPaiement(7000); }, "paiement excessif accepté");
+             exiger(l.montantPayeFcfa() == 4000, "loyer modifié malgré l'erreur");
+         }},
+        {"Sejour : une sortie enregistre la date et l'état",
+         [] {
+             Sejour s{"UIN-2026-001", "A101", "2026-10-01", EtatLieux::Bon};
+             s.cloturer("2026-12-20", EtatLieux::Moyen);
+             exiger(!s.estActif(), "le séjour devrait être clos");
+             exiger(s.etatSortie() == EtatLieux::Moyen, "état de sortie attendu : Moyen");
+         }},
+        {"Sejour : clôturer deux fois est refusé",
+         [] {
+             Sejour s{"UIN-2026-001", "A101", "2026-10-01", EtatLieux::Bon};
+             s.cloturer("2026-12-20", EtatLieux::Bon);
+             exigerErreurResidence([&] { s.cloturer("2026-12-21", EtatLieux::Bon); },
+                                   "double clôture acceptée");
+         }},
+        {"Chambre double à moitié occupée : accepte une personne, puis est pleine",
+         [] {
+             Chambre c{"A102", TypeChambre::Double};
+             c.loger(Matricule{"UIN-2026-001"});
+             exiger(c.aUnePlace(), "il devrait rester une place");
+             c.loger(Matricule{"UIN-2026-002"});
+             exiger(!c.aUnePlace(), "la chambre devrait être pleine");
+             exigerErreurResidence([&] { c.loger(Matricule{"UIN-2026-003"}); },
+                                   "troisième occupant accepté");
+         }},
+        {"Sortie puis réattribution : la place libérée est réutilisable",
+         [] {
+             Chambre c{"A101", TypeChambre::Simple};
+             c.loger(Matricule{"UIN-2026-001"});
+             c.liberer(Matricule{"UIN-2026-001"});
+             c.loger(Matricule{"UIN-2026-002"});
+             exiger(c.nbOccupants() == 1, "un seul occupant attendu");
+         }},
+        {"Parc : une double à moitié occupée est préférée à une chambre vide",
+         [] {
+             Chambre double_{"D1", TypeChambre::Double};
+             double_.loger(Matricule{"UIN-2026-001"});
+             Parc parc = parcAvec({Chambre{"S1", TypeChambre::Simple}, std::move(double_)});
+             const Chambre* choisie = parc.chercherPlace();
+             exiger(choisie != nullptr && choisie->code() == "D1", "la double D1 était attendue");
+         }},
+        {"Attributeur : une égalité de score est départagée de façon déterministe",
+         [] {
+             RegistreDemandes registre;
+             registre.ajouter(demandeDe("UIN-2026-002", 100, 5));
+             registre.ajouter(demandeDe("UIN-2026-001", 100, 5));
+             registre.ajouter(demandeDe("UIN-2026-003", 100, 1));
+             const PolitiqueDistance politique;
+             const auto classement = politique.classer(registre.enAttente());
+             exiger(classement.size() == 3, "trois demandes attendues");
+             exiger(classement[0]->matricule() == "UIN-2026-003", "la plus ancienne passe d'abord");
+             exiger(classement[1]->matricule() == "UIN-2026-001", "puis le matricule le plus petit");
+             exiger(classement[2]->matricule() == "UIN-2026-002", "puis le suivant");
+         }},
+        {"Attributeur : plus de chambre libre, la demande reste en attente",
+         [] {
+             Parc parc = parcAvec({Chambre{"S1", TypeChambre::Simple}});
+             RegistreDemandes registre;
+             registre.ajouter(demandeDe("UIN-2026-001", 300, 1));
+             registre.ajouter(demandeDe("UIN-2026-002", 100, 2));
+             Attributeur attributeur{parc, registre};
+             const auto rapport = attributeur.attribuer(PolitiqueDistance{});
+             exiger(rapport.attribuees.size() == 1, "une seule attribution attendue");
+             exiger(rapport.nonServies.size() == 1, "une demande non servie attendue");
+             const Demande* nonServie = registre.trouver(Matricule{"UIN-2026-002"});
+             exiger(nonServie != nullptr && nonServie->etat() == EtatDemande::EnAttente,
+                    "la demande non servie doit rester en attente");
+         }},
+        {"Attributeur : sortie puis réattribution de la chambre libérée",
+         [] {
+             Parc parc = parcAvec({Chambre{"S1", TypeChambre::Simple}});
+             RegistreDemandes registre;
+             registre.ajouter(demandeDe("UIN-2026-001", 300, 1));
+             registre.ajouter(demandeDe("UIN-2026-002", 100, 2));
+             Attributeur attributeur{parc, registre};
+             static_cast<void>(attributeur.attribuer(PolitiqueDistance{}));
+             Demande* premiere = registre.trouver(Matricule{"UIN-2026-001"});
+             Demande* seconde = registre.trouver(Matricule{"UIN-2026-002"});
+             exiger(premiere != nullptr && seconde != nullptr, "demandes introuvables");
+             parc.trouverChambre("S1")->liberer(premiere->matricule());
+             premiere->remettreEnAttente();
+             const auto resultat = attributeur.attribuerDemande(*seconde);
+             exiger(resultat.has_value(), "la chambre libérée devait être réattribuée");
+             exiger(seconde->chambre().has_value() && *seconde->chambre() == "S1",
+                    "la seconde demande devait recevoir S1");
+         }},
+    };
+    return executer(cas) == 0 ? 0 : 1;
+}
