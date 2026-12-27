@@ -1,6 +1,6 @@
 #pragma once
 
-#include "uincampus/residences/erreurs.hpp"
+#include "uincampus/residences/ErreursResidence.hpp"
 #include "uincampus/residences/montant.hpp"
 
 #include <cstdint>

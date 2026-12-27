@@ -1,6 +1,6 @@
 #pragma once
 
-#include "uincampus/residences/erreurs.hpp"
+#include "uincampus/residences/ErreursResidence.hpp"
 
 #include <string>
 #include <string_view>
