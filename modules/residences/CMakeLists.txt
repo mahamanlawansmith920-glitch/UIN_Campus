@@ -18,3 +18,5 @@ target_include_directories(uincampus_residences
 target_link_libraries(uincampus_residences
     PUBLIC uin::core
     PRIVATE uincampus_options)
+add_executable(verification_residences tests/verification.cpp)
+target_link_libraries(verification_residences PRIVATE uincampus_residences uincampus_options)
