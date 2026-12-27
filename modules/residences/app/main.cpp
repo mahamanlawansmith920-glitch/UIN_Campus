@@ -1,8 +1,4 @@
-#include "uincampus/erreurs.hpp"
-#include "uincampus/matricule.hpp"
-#include "uincampus/residences/attributeur.hpp"
-#include "uincampus/residences/dates.hpp"
-#include "uincampus/residences/gestion.hpp"
+#include "uincampus/residences/ErreursResidence.hpp"
 #include "uincampus/residences/PersistanceCsv.hpp"
 #include "uincampus/residences/Rapports.hpp"
 

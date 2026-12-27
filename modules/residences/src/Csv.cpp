@@ -1,6 +1,5 @@
 #include "uincampus/residences/Csv.hpp"
-
-#include "uincampus/erreurs.hpp"
+#include "uincampus/residences/ErreursResidence.hpp"
 
 #include <format>
 #include <fstream>
