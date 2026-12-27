@@ -43,6 +43,18 @@ struct EnregistrementLoyer {
     std::int64_t montantPaye{};
 };
 
+/// Rôle : un séjour lu dans sejours.csv.
+/// Invariant : matricule et dates valides ; les états valent « Bon », « Moyen » ou « Degrade » ;
+/// date et état de sortie sont vides tous les deux (séjour en cours) ou remplis tous les deux.
+struct EnregistrementSejour {
+    std::string matricule;
+    std::string codeChambre;
+    std::string dateEntree;
+    std::string etatEntree;
+    std::string dateSortie;
+    std::string etatSortie;
+};
+
 /// Rôle : charger et sauvegarder les fichiers CSV du module.
 /// Invariant : la classe n'a pas d'état. Un chargement marche en tout ou rien : au premier
 /// problème, il lance une exception qui donne le fichier, la ligne et la cause.
@@ -54,6 +66,11 @@ class PersistanceCsv {
     chargerDemandes(const std::filesystem::path& chemin);
     [[nodiscard]] static std::vector<EnregistrementLoyer>
     chargerLoyers(const std::filesystem::path& chemin);
+
+    [[nodiscard]] static std::vector<EnregistrementSejour>
+    chargerSejours(const std::filesystem::path& chemin);
+    static void sauvegarderSejours(const std::filesystem::path& chemin,
+                                   const std::vector<EnregistrementSejour>& sejours);
 
     static void sauvegarderChambres(const std::filesystem::path& chemin,
                                     const std::vector<EnregistrementChambre>& chambres);

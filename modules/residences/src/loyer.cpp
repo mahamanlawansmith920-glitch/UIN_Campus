@@ -1,5 +1,8 @@
 #include "uincampus/residences/loyer.hpp"
 
+#include "uincampus/matricule.hpp"
+#include "uincampus/residences/dates.hpp"
+
 #include <utility>
 
 namespace uin::residences {
@@ -9,11 +12,11 @@ Loyer::Loyer(std::string matricule, std::string mois, std::int64_t montantDuFcfa
     , mois_(std::move(mois))
     , montantDuFcfa_(montantDuFcfa)
 {
-    if (matricule_.empty()) {
-        throw ErreurResidence("Le matricule du loyer ne peut pas etre vide.");
+    if (!Matricule::estValide(matricule_)) {
+        throw ErreurResidence("Le matricule du loyer est invalide.");
     }
-    if (mois_.empty()) {
-        throw ErreurResidence("Le mois du loyer ne peut pas etre vide.");
+    if (!moisValide(mois_)) {
+        throw ErreurResidence("Le mois du loyer est invalide (AAAA-MM).");
     }
     if (montantDuFcfa_ < 0) {
         throw ErreurResidence("Le montant du loyer ne peut pas etre negatif.");

@@ -18,6 +18,7 @@ enum class EtatLieux {
  
     /// Séjour d'un étudiant dans une chambre, de l'entrée à la sortie.
     /// Invariant : un séjour clos a une date de sortie ; un séjour actif n'en a pas.
+    /// Le matricule et les dates sont valides ; la sortie ne précède pas l'entrée.
 class Sejour {
 public:
     Sejour(std::string matricule,
@@ -35,7 +36,8 @@ public:
     [[nodiscard]] EtatLieux etatSortie() const noexcept { return etatSortie_; }
 
     /// Enregistre la sortie de l'étudiant avec l'état des lieux de sortie.
-    /// Lance ErreurResidence si le séjour est déjà clos ou si dateSortie est vide.
+    /// Lance ErreurResidence si le séjour est déjà clos ou si dateSortie est invalide
+    /// ou antérieure à la date d'entrée.
     void cloturer(std::string dateSortie, EtatLieux etatSortie);
 
 private:
