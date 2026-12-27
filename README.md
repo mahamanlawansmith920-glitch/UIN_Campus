@@ -83,16 +83,19 @@ Codes de retour : `0` succès, `1` fichier invalide ou illisible (le message cit
 - Les montants sont des entiers en francs CFA.
 -   Fichiers 
 -> chambres.csv
+
 residence;batiment;code;type;etat;occupants
 Residence Nord;A;A101;simple;libre;
 Residence Nord;A;A102;double;libre;
 Residence Nord;A;A103;simple;hors_service;
 Residence Sud;B;B201;double;occupee;UIN-2026-003
 -> chambres_invalide.csv
+
 residence;batiment;code;type;etat;occupants
  Residence Nord;A;A101;simple;libre;
 Residence Nord;A;A101;double;libre;
 -> demandes.csv
+
 matricule;date_demande;distance_km;niveau_social;moyenne;statut;code_chambre
 UIN-2026-001;2026-10-01;300;2;12.50;en_attente;
 UIN-2026-002;2026-10-02;100;3;14.00;en_attente;
