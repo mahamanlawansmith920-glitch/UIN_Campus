@@ -4,8 +4,6 @@ Université Islamique du Niger — Programmation orientée objet en C++ moderne 
 
 **Équipe :** Abdou Dango Oumarou (conception), Garba Nassamou Abdoul Malik (qualité), Mahaman Lawan Maman Sani (livraison)
 
-Version de travail préparée avec l'aide d'un assistant conversationnel (voir l'annexe B). Chaque membre doit relire, corriger et compléter les passages marqués avant la remise. Les chiffres et les noms de fichiers ci-dessous ont été relevés dans le dépôt de l'équipe.
-
 1. Introduction
 
 L'université attribue des chambres en résidence selon des critères sociaux et académiques, suit les entrées et les sorties des étudiants, et encaisse des loyers mensuels. Ce module étend UIN-Campus pour gérer ces opérations, au niveau de base du cahier des charges.
