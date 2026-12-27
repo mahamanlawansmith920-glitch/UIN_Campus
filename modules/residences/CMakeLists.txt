@@ -15,6 +15,7 @@ add_library(uincampus_residences
     src/PersistanceCsv.cpp
     src/Rapports.cpp
     src/dates.cpp
+    src/gestion.cpp
     src/suivi.cpp
 )
 add_library(uin::residences ALIAS uincampus_residences)

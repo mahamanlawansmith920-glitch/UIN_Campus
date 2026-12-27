@@ -1,0 +1,5 @@
+residence;batiment;code;type;etat;occupants
+Residence Nord;A;A101;simple;libre;
+Residence Nord;A;A102;double;libre;
+Residence Nord;A;A103;simple;hors_service;
+Residence Sud;B;B201;double;occupee;UIN-2026-003
