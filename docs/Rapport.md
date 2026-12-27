@@ -119,8 +119,8 @@ Annexe B — Déclaration d'usage d'outils d'assistance
 | Membre | Outil | Usage | Parties concernées |
 |---|---|---|---|
 | Garba Nassamou Abdoul Malik | Assistant conversationnel ; `/usr/bin/c++` (preset `debug`) ; CMake / CTest (`build/debug`) ; binaires `uin_residences_verification` et `uin-residences` | Aide à la structure du programme de vérification, écriture des cas de test, relecture statique du code de l'équipe, résolution de problèmes Git/compilation, exécution des tests (`ctest --test-dir build/debug/modules/residences --output-on-failure`) et des exécutables debug (`./build/debug/modules/residences/uin_residences_verification`, `./build/debug/modules/residences/uin-residences`),  | `tests/verification.cpp`, `Loyer`, `Sejour`, `uin-residences`, `README.md`, `docs/rapport.md` |
-| Abdou Dango Oumarou | Assistant conversationnel (`[À VÉRIFIER]`) | Conception du domaine, hiérarchie des politiques et `Attributeur` | `attributeur`, `parc`, `politique`, `montant` |
-| Mahaman Lawan Maman Sani | Assistant conversationnel (`[À VÉRIFIER]`) | Intégration CMake, persistance CSV et livraison | `PersistanceCsv`, `CMakeLists.txt`, `JOURNAL.md`,`README.md',rédaction d'une version de travail du README et de ce rapport dans docs/rapport.md` |
+| Abdou Dango Oumarou | Assistant conversationnel  | Conception du domaine, hiérarchie des politiques et `Attributeur` | `attributeur`, `parc`, `politique`, `montant` |
+| Mahaman Lawan Maman Sani | Assistant conversationnel | Intégration CMake, persistance CSV et livraison | `PersistanceCsv`, `CMakeLists.txt`, `JOURNAL.md`,`README.md',rédaction d'une version de travail du README et de ce rapport dans docs/rapport.md` |
 
 Chaque membre reste responsable du code livré et doit pouvoir expliquer et modifier n'importe quelle partie du module lors de la soutenance.
 
