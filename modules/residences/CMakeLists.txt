@@ -11,6 +11,9 @@ add_library(uincampus_residences
     src/registre_demandes.cpp
     src/residence.cpp
     src/sejour.cpp
+    src/Csv.cpp
+    src/PersistanceCsv.cpp
+    src/Rapports.cpp
 )
 add_library(uin::residences ALIAS uincampus_residences)
 
@@ -20,6 +23,14 @@ target_include_directories(uincampus_residences
 target_link_libraries(uincampus_residences
     PUBLIC uin::core
     PRIVATE uincampus_options)
+
+add_executable(uin-residences
+    app/main.cpp
+)
+
+target_link_libraries(uin-residences
+    PRIVATE uincampus_residences uincampus_options
+)
 
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/verification.cpp")
     add_executable(uin_residences_verification
