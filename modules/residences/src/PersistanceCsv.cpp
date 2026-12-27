@@ -3,6 +3,7 @@
 #include "uincampus/matricule.hpp"
 #include "uincampus/residences/ErreursResidence.hpp"
 #include "uincampus/residences/Csv.hpp"
+#include "uincampus/residences/dates.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -27,6 +28,8 @@ const std::vector<std::string> enteteDemandes{"matricule",     "date_demande", "
                                               "niveau_social", "moyenne",      "statut",
                                               "code_chambre"};
 const std::vector<std::string> enteteLoyers{"matricule", "mois", "montant_du", "montant_paye"};
+const std::vector<std::string> enteteSejours{"matricule",  "code_chambre", "date_entree",
+                                             "etat_entree", "date_sortie", "etat_sortie"};
 
 [[noreturn]] void refuser(const std::filesystem::path& chemin, const LigneCsv& ligne,
                           const std::string& cause)
@@ -53,47 +56,6 @@ template <typename Nombre>
         refuser(chemin, ligne, std::format("{} invalide ('{}')", nomChamp, texte));
     }
     return valeur;
-}
-
-[[nodiscard]] bool versEntier(std::string_view texte, int& valeur)
-{
-    if (texte.empty() || !std::ranges::all_of(texte, [](char c) {
-            return std::isdigit(static_cast<unsigned char>(c));
-        })) {
-        return false;
-    }
-    const auto [position, code] =
-        std::from_chars(texte.data(), texte.data() + texte.size(), valeur);
-    return code == std::errc{} && position == texte.data() + texte.size();
-}
-
-[[nodiscard]] bool dateValide(std::string_view texte)
-{
-    int annee{};
-    int mois{};
-    int jour{};
-    if (texte.size() != 10 || texte[4] != '-' || texte[7] != '-' ||
-        !versEntier(texte.substr(0, 4), annee) || !versEntier(texte.substr(5, 2), mois) ||
-        !versEntier(texte.substr(8, 2), jour)) {
-        return false;
-    }
-    const std::chrono::year_month_day date{std::chrono::year{annee},
-                                           std::chrono::month{static_cast<unsigned>(mois)},
-                                           std::chrono::day{static_cast<unsigned>(jour)}};
-    return date.ok();
-}
-
-[[nodiscard]] bool moisValide(std::string_view texte)
-{
-    int annee{};
-    int mois{};
-    if (texte.size() != 7 || texte[4] != '-' || !versEntier(texte.substr(0, 4), annee) ||
-        !versEntier(texte.substr(5, 2), mois)) {
-        return false;
-    }
-    return std::chrono::year_month{std::chrono::year{annee},
-                                   std::chrono::month{static_cast<unsigned>(mois)}}
-        .ok();
 }
 
 void verifierMatricule(const std::string& matricule, const LigneCsv& ligne,
@@ -255,7 +217,67 @@ void verifierUnique(std::map<std::string, std::size_t>& vus, const std::string& 
     return loyer;
 }
 
+[[nodiscard]] bool etatLieuxValide(std::string_view etat)
+{
+    return etat == "Bon" || etat == "Moyen" || etat == "Degrade";
+}
+
+[[nodiscard]] EnregistrementSejour convertirSejour(const LigneCsv& ligne,
+                                                   const std::filesystem::path& chemin)
+{
+    const EnregistrementSejour sejour{ligne.champs[0], ligne.champs[1], ligne.champs[2],
+                                      ligne.champs[3], ligne.champs[4], ligne.champs[5]};
+
+    verifierMatricule(sejour.matricule, ligne, chemin);
+    if (sejour.codeChambre.empty()) {
+        refuser(chemin, ligne, "code de chambre vide");
+    }
+    if (!dateValide(sejour.dateEntree)) {
+        refuser(chemin, ligne,
+                std::format("date_entree '{}' invalide (AAAA-MM-JJ attendu)", sejour.dateEntree));
+    }
+    if (!etatLieuxValide(sejour.etatEntree)) {
+        refuser(chemin, ligne, std::format("etat_entree '{}' invalide", sejour.etatEntree));
+    }
+    if (sejour.dateSortie.empty() != sejour.etatSortie.empty()) {
+        refuser(chemin, ligne, "date_sortie et etat_sortie doivent être remplis ensemble");
+    }
+    if (!sejour.dateSortie.empty()) {
+        if (!dateValide(sejour.dateSortie) || sejour.dateSortie < sejour.dateEntree) {
+            refuser(chemin, ligne, std::format("date_sortie '{}' invalide", sejour.dateSortie));
+        }
+        if (!etatLieuxValide(sejour.etatSortie)) {
+            refuser(chemin, ligne, std::format("etat_sortie '{}' invalide", sejour.etatSortie));
+        }
+    }
+    return sejour;
+}
+
 } // namespace
+
+std::vector<EnregistrementSejour> PersistanceCsv::chargerSejours(const std::filesystem::path& chemin)
+{
+    std::vector<EnregistrementSejour> sejours;
+    std::map<std::string, std::size_t> actifsVus;
+    for (const LigneCsv& ligne : lireCsv(chemin, enteteSejours)) {
+        sejours.push_back(convertirSejour(ligne, chemin));
+        if (sejours.back().dateSortie.empty()) {
+            verifierUnique(actifsVus, sejours.back().matricule, ligne, chemin, "séjour en cours");
+        }
+    }
+    return sejours;
+}
+
+void PersistanceCsv::sauvegarderSejours(const std::filesystem::path& chemin,
+                                        const std::vector<EnregistrementSejour>& sejours)
+{
+    std::vector<std::vector<std::string>> lignes;
+    for (const EnregistrementSejour& s : sejours) {
+        lignes.push_back({s.matricule, s.codeChambre, s.dateEntree, s.etatEntree, s.dateSortie,
+                          s.etatSortie});
+    }
+    ecrireCsv(chemin, enteteSejours, lignes);
+}
 
 std::vector<EnregistrementChambre>
 PersistanceCsv::chargerChambres(const std::filesystem::path& chemin)

@@ -21,6 +21,7 @@
 #include "uincampus/residences/registre_demandes.hpp"
 #include "uincampus/residences/residence.hpp"
 #include "uincampus/residences/sejour.hpp"
+#include "uincampus/residences/suivi.hpp"
 
 namespace {
 
@@ -43,6 +44,8 @@ using uin::residences::EtatLieux;
 using uin::residences::Loyer;
 using uin::residences::Montant;
 using uin::residences::Sejour;
+using uin::residences::Suivi;
+using uin::residences::EnregistrementSejour;
 using uin::residences::TypeChambre;
 
 /// Un cas de vérification : un nom et une action qui lève une exception si elle échoue.
@@ -297,6 +300,92 @@ int main()
                  refuse = true;
              }
              exiger(refuse, "fichier absent accepté");
+         }},
+        {"Sejour : une date invalide ou une sortie avant l'entrée est refusée",
+         [] {
+             exigerErreurResidence(
+                 [] { Sejour{"UIN-2026-001", "A101", "2026-02-30", EtatLieux::Bon}; },
+                 "date impossible acceptée");
+             Sejour s{"UIN-2026-001", "A101", "2026-10-01", EtatLieux::Bon};
+             exigerErreurResidence([&] { s.cloturer("2026-09-01", EtatLieux::Bon); },
+                                   "sortie avant l'entrée acceptée");
+             exiger(s.estActif(), "séjour modifié malgré l'erreur");
+         }},
+        {"Suivi : entrée après attribution, puis sortie",
+         [] {
+             using namespace std::chrono;
+             Parc parc = parcAvec({Chambre{"S1", TypeChambre::Simple}});
+             RegistreDemandes registre;
+             registre.ajouter(demandeDe("UIN-2026-001", 300, 1));
+             Attributeur attributeur{parc, registre};
+             static_cast<void>(attributeur.attribuer(PolitiqueDistance{}));
+             Suivi suivi{parc, registre};
+             const Matricule m{"UIN-2026-001"};
+             suivi.enregistrerEntree(m, "S1", 2026y / October / 5d, EtatLieux::Bon);
+             exiger(parc.trouverChambre("S1")->nbOccupants() == 1, "logé deux fois");
+             suivi.enregistrerSortie(m, 2026y / December / 20d, EtatLieux::Moyen);
+             exiger(parc.trouverChambre("S1")->nbOccupants() == 0, "place non libérée");
+         }},
+        {"Suivi : une entrée dans une chambre pleine ne modifie rien",
+         [] {
+             using namespace std::chrono;
+             Parc parc = parcAvec({Chambre{"S1", TypeChambre::Simple}});
+             const RegistreDemandes registre;
+             Suivi suivi{parc, registre};
+             suivi.enregistrerEntree(Matricule{"UIN-2026-001"}, "S1", 2026y / October / 1d,
+                                     EtatLieux::Bon);
+             exigerErreurResidence(
+                 [&] {
+                     suivi.enregistrerEntree(Matricule{"UIN-2026-002"}, "S1",
+                                             2026y / October / 2d, EtatLieux::Bon);
+                 },
+                 "chambre pleine acceptée");
+             exiger(suivi.sejours().size() == 1, "séjour ajouté malgré l'erreur");
+         }},
+        {"Suivi : impayés, total en FCFA et loyer en double refusé",
+         [] {
+             using namespace std::chrono;
+             Parc parc;
+             const RegistreDemandes registre;
+             Suivi suivi{parc, registre};
+             const Matricule m{"UIN-2026-001"};
+             suivi.ajouterLoyer(m, 2026y / November, 10000);
+             suivi.ajouterLoyer(m, 2026y / December, 10000);
+             suivi.enregistrerPaiement(m, 2026y / November, 10000);
+             suivi.enregistrerPaiement(m, 2026y / December, 4000);
+             exiger(suivi.impayes().size() == 1, "un seul impayé attendu");
+             exiger(suivi.totalImpayesFcfa() == 6000, "total attendu : 6000");
+             exigerErreurResidence([&] { suivi.ajouterLoyer(m, 2026y / December, 10000); },
+                                   "loyer en double accepté");
+         }},
+        {"Fichier : aller-retour des séjours, puis reprise par Suivi",
+         [] {
+             const FichierTemporaire fichier{"uin_verif_sejours.csv"};
+             const std::vector<EnregistrementSejour> avant = {
+                 {"UIN-2026-001", "S1", "2026-10-01", "Bon", "", ""},
+             };
+             PersistanceCsv::sauvegarderSejours(fichier.chemin, avant);
+             const auto apres = PersistanceCsv::chargerSejours(fichier.chemin);
+             exiger(apres.size() == 1 && apres[0].matricule == "UIN-2026-001" &&
+                        apres[0].dateSortie.empty(),
+                    "le séjour a changé après relecture");
+             Parc parc = parcAvec({Chambre{"S1", TypeChambre::Simple}});
+             const RegistreDemandes registre;
+             Suivi suivi{parc, registre};
+             suivi.restaurerSejour(Sejour{apres[0].matricule, apres[0].codeChambre,
+                                          apres[0].dateEntree, EtatLieux::Bon});
+             exiger(parc.trouverChambre("S1")->nbOccupants() == 1, "étudiant non logé");
+         }},
+        {"Fichier : un matricule invalide est refusé",
+         [] {
+             const FichierTemporaire fichier{"uin_verif_matricule.csv"};
+             {
+                 std::ofstream sortie{fichier.chemin};
+                 sortie << "matricule;mois;montant_du;montant_paye\nABC;2026-12;10000;0\n";
+             }
+             exigerErreurResidence(
+                 [&] { static_cast<void>(PersistanceCsv::chargerLoyers(fichier.chemin)); },
+                 "matricule invalide accepté");
          }},
     };
     return executer(cas) == 0 ? 0 : 1;
