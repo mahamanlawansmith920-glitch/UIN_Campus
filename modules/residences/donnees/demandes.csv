@@ -1,0 +1,4 @@
+matricule;date_demande;distance_km;niveau_social;moyenne;statut;code_chambre
+UIN-2026-001;2026-10-01;300;2;12.50;en_attente;
+UIN-2026-002;2026-10-02;100;3;14.00;en_attente;
+UIN-2026-003;2026-09-15;800;1;15.25;attribuee;B201

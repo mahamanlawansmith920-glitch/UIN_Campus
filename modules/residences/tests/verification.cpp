@@ -22,6 +22,7 @@
 #include "uincampus/residences/residence.hpp"
 #include "uincampus/residences/sejour.hpp"
 #include "uincampus/residences/suivi.hpp"
+#include "uincampus/residences/gestion.hpp"
 
 namespace {
 
@@ -45,6 +46,8 @@ using uin::residences::Loyer;
 using uin::residences::Montant;
 using uin::residences::Sejour;
 using uin::residences::Suivi;
+using uin::residences::Donnees;
+using uin::residences::Gestion;
 using uin::residences::EnregistrementSejour;
 using uin::residences::TypeChambre;
 
@@ -386,6 +389,30 @@ int main()
              exigerErreurResidence(
                  [&] { static_cast<void>(PersistanceCsv::chargerLoyers(fichier.chemin)); },
                  "matricule invalide accepté");
+         }},
+        {"Gestion : une entrée puis une sortie mettent les données à jour",
+         [] {
+             using namespace std::chrono;
+             Donnees d;
+             d.chambres = {{"Residence Nord", "A", "A101", "simple", "libre", {}}};
+             const Matricule m{"UIN-2026-001"};
+             {
+                 Gestion g{d};
+                 g.suivi().enregistrerEntree(m, "A101", 2026y / October / 1d, EtatLieux::Bon);
+                 g.reporter(d);
+             }
+             exiger(d.chambres[0].etat == "occupee" && d.sejours.size() == 1, "entrée perdue");
+             Gestion g{d};
+             g.suivi().enregistrerSortie(m, 2026y / December / 1d, EtatLieux::Moyen);
+             g.reporter(d);
+             exiger(d.chambres[0].etat == "libre" && d.sejours[0].etatSortie == "Moyen",
+                    "sortie perdue");
+         }},
+        {"Gestion : une demande attribuée à une chambre inconnue est refusée",
+         [] {
+             Donnees d;
+             d.demandes = {{"UIN-2026-001", "2026-10-01", 10, 1, 12.0, "attribuee", "Z9"}};
+             exigerErreurResidence([&] { const Gestion g{d}; }, "chambre inconnue acceptée");
          }},
     };
     return executer(cas) == 0 ? 0 : 1;
