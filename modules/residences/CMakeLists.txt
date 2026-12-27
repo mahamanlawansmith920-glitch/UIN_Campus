@@ -1,4 +1,5 @@
-add_library(uincampus_residences
+
+    add_library(uincampus_residences
     src/attributeur.cpp
     src/batiment.cpp
     src/chambre.cpp
@@ -9,12 +10,28 @@ add_library(uincampus_residences
     src/politique.cpp
     src/registre_demandes.cpp
     src/residence.cpp
+    src/Csv.cpp 
+    src/PersistanceCsv.cpp
+    src/Rapports.cpp
 )
-add_library(uin::residences ALIAS uincampus_residences)
 
 target_include_directories(uincampus_residences
-    PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    PUBLIC include
+)
+
+target_compile_features(uincampus_residences
+    PUBLIC cxx_std_23
+)
 
 target_link_libraries(uincampus_residences
-    PUBLIC uin::core
-    PRIVATE uincampus_options)
+    PUBLIC uincampus_core
+    PRIVATE uincampus_options
+)
+
+add_executable(uin-residences
+    app/main.cpp
+)
+
+target_link_libraries(uin-residences
+    PRIVATE uincampus_residences uincampus_options
+)
